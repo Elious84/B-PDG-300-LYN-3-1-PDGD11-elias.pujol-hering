@@ -14,6 +14,7 @@
 
 class DirectoryLister : public IDirectoryLister {
     public:
+        DirectoryLister();
         DirectoryLister(std::string, bool);
         ~DirectoryLister();
         bool open(const std::string &path, bool hidden);

@@ -11,7 +11,7 @@
 #include <sys/types.h>
 
 DirectoryLister::DirectoryLister(std::string path, bool hidden)
-    : _path(path), _hidden(hidden), _dp()
+    : _path(path), _hidden(hidden), _dp(nullptr)
 {
     open(path, hidden);
 }
@@ -25,15 +25,13 @@ DirectoryLister::~DirectoryLister()
 
 bool DirectoryLister::open(const std::string &path, bool hidden)
 {
-    if (hidden == false) {
-        return false;
-    }
     _dp = opendir(path.c_str());
     if (_dp == NULL) {
         perror(path.c_str());
 
         return false;
     }
+    _hidden = hidden;
     return true;
 }
 
@@ -49,16 +47,16 @@ std::string DirectoryLister::get()
     }
 
     std::string result;
-    if (_hidden == true) {
-        while (de) {
-            if (de->d_name[0] != '.') {
-                result = de->d_name;
-                break;
-            }
-            de = readdir(_dp);
+    if (_hidden) {
+        return de->d_name;
+    }
+
+    while (de) {
+        if (de->d_name[0] != '.') {
+            result = de->d_name;
+            break;
         }
-    } else {
-        result = de->d_name;
+        de = readdir(_dp);
     }
 
     return result;

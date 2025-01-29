@@ -8,16 +8,27 @@
 #ifndef IDIRECTORYLISTER_HPP_
 #define IDIRECTORYLISTER_HPP_
 
+#include <exception>
 #include <iostream>
 
-class IDirectoryLister{
+class IDirectoryLister {
     public:
         ~IDirectoryLister() = default;
         virtual bool open(const std::string &path, bool hidden)  = 0;
         virtual std::string get()  = 0;
-
+        class OpenFailureException:std::exception {
+        public:
+            OpenFailureException(const std::string& message) : msg(message) {}
+            const char* what() const noexcept override { return msg.c_str(); }
+        private:
+            std::string msg;
+        };
+        class NoMoreFileException : public std::exception {
+        public:
+            const char* what() const noexcept override { return "End of stream"; }
+        };
     protected:
-    private:
+        std::exception *ex;
 };
 
 #endif /* !IDIRECTORYLISTER_HPP_ */
