@@ -6,6 +6,7 @@
 */
 
 #include "DirectoryLister.hpp"
+#include <cstddef>
 #include <dirent.h>
 #include <string>
 #include <sys/types.h>
@@ -22,15 +23,19 @@ DirectoryLister::DirectoryLister(std::string path, bool hidden)
 
 DirectoryLister::~DirectoryLister()
 {
-    if (_dp) {
-        closedir(_dp);
-    }
+
+    closedir(_dp);
 }
 
 bool DirectoryLister::open(const std::string &path, bool hidden)
 {
+    if (_dp != nullptr) {
+        closedir(_dp);
+
+        return false;
+    }
     _dp = opendir(path.c_str());
-    if (_dp == NULL) {
+    if (_dp == nullptr) {
         perror(path.c_str());
 
         return false;

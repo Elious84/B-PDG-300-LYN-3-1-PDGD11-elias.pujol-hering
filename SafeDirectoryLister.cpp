@@ -57,4 +57,3 @@ std::string SafeDirectoryLister::get()
 
     throw NoMoreFileException();
 }
-
