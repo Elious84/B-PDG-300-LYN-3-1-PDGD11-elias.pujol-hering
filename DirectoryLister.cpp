@@ -10,6 +10,10 @@
 #include <string>
 #include <sys/types.h>
 
+DirectoryLister::DirectoryLister() : _path(), _hidden(), _dp()
+{
+}
+
 DirectoryLister::DirectoryLister(std::string path, bool hidden)
     : _path(path), _hidden(hidden), _dp(nullptr)
 {
