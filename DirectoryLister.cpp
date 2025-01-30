@@ -8,10 +8,11 @@
 #include "DirectoryLister.hpp"
 #include <cstddef>
 #include <dirent.h>
+#include <iostream>
 #include <string>
 #include <sys/types.h>
 
-DirectoryLister::DirectoryLister() : _path(), _hidden(), _dp()
+DirectoryLister::DirectoryLister() : _path(), _hidden(false), _dp(nullptr)
 {
 }
 
@@ -23,44 +24,51 @@ DirectoryLister::DirectoryLister(std::string path, bool hidden)
 
 DirectoryLister::~DirectoryLister()
 {
-    closedir(_dp);
+    if (_dp != nullptr) {
+        closedir(_dp);
+    }
 }
 
 bool DirectoryLister::open(const std::string &path, bool hidden)
 {
     if (_dp != nullptr) {
         closedir(_dp);
+        _dp = nullptr;
     }
+
     _dp = opendir(path.c_str());
     if (_dp == nullptr) {
-        perror(path.c_str());
-
+        perror(("Error opening directory: " + path).c_str());
         return false;
     }
+
+    _path = path;
     _hidden = hidden;
     return true;
 }
 
 std::string DirectoryLister::get()
 {
+    if (_dp == nullptr) {
+        std::cerr << "Error: Directory is not open.\n";
+        return "";
+    }
 
     struct dirent *de = readdir(_dp);
     if (!de) {
         return "";
     }
 
-    std::string result;
     if (_hidden) {
         return de->d_name;
     }
 
     while (de) {
         if (de->d_name[0] != '.') {
-            result = de->d_name;
-            break;
+            return de->d_name;
         }
         de = readdir(_dp);
     }
 
-    return result;
+    return "";
 }
