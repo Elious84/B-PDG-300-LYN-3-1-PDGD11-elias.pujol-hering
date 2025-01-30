@@ -23,7 +23,6 @@ DirectoryLister::DirectoryLister(std::string path, bool hidden)
 
 DirectoryLister::~DirectoryLister()
 {
-
     closedir(_dp);
 }
 
@@ -31,8 +30,6 @@ bool DirectoryLister::open(const std::string &path, bool hidden)
 {
     if (_dp != nullptr) {
         closedir(_dp);
-
-        return false;
     }
     _dp = opendir(path.c_str());
     if (_dp == nullptr) {
@@ -46,9 +43,6 @@ bool DirectoryLister::open(const std::string &path, bool hidden)
 
 std::string DirectoryLister::get()
 {
-    if (!_dp) {
-        return "";
-    }
 
     struct dirent *de = readdir(_dp);
     if (!de) {
